@@ -1,0 +1,2913 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuizMind — Plateforme d'Apprentissage Interactif</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0a0f;
+        --surface: #12121a;
+        --surface2: #1a1a28;
+        --border: rgba(255, 255, 255, 0.07);
+        --accent: #7c5cfc;
+        --accent2: #fc5c7d;
+        --accent3: #43e97b;
+        --gold: #ffd700;
+        --text: #f0f0f8;
+        --muted: #7070a0;
+        --radius: 18px;
+        --glow: 0 0 40px rgba(124, 92, 252, 0.3);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* ── NOISE OVERLAY ── */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+        background-size: 200px;
+        opacity: 0.4;
+      }
+
+      /* ── BLOBS ── */
+      .blob {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(120px);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .blob1 {
+        width: 500px;
+        height: 500px;
+        background: rgba(124, 92, 252, 0.15);
+        top: -100px;
+        left: -150px;
+      }
+      .blob2 {
+        width: 400px;
+        height: 400px;
+        background: rgba(252, 92, 125, 0.1);
+        bottom: -100px;
+        right: -100px;
+      }
+      .blob3 {
+        width: 300px;
+        height: 300px;
+        background: rgba(67, 233, 123, 0.07);
+        top: 40%;
+        left: 60%;
+      }
+
+      /* ── NAV ── */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 40px;
+        background: rgba(10, 10, 15, 0.8);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .logo {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.5rem;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.02em;
+        cursor: pointer;
+      }
+      .logo span {
+        font-weight: 400;
+      }
+      .nav-pills {
+        display: flex;
+        gap: 8px;
+      }
+      .nav-pill {
+        padding: 8px 20px;
+        border-radius: 100px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.25s;
+      }
+      .nav-pill:hover {
+        color: var(--text);
+        border-color: var(--accent);
+      }
+      .nav-pill.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      /* ── WRAPPER ── */
+      .wrapper {
+        position: relative;
+        z-index: 1;
+        padding-top: 80px;
+      }
+
+      /* ── HERO ── */
+      #home {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 60px 20px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 20px;
+        border-radius: 100px;
+        border: 1px solid rgba(124, 92, 252, 0.4);
+        background: rgba(124, 92, 252, 0.1);
+        font-size: 0.8rem;
+        color: var(--accent);
+        font-weight: 500;
+        margin-bottom: 32px;
+        animation: fadeUp 0.6s ease both;
+      }
+      .badge::before {
+        content: "✦";
+        font-size: 0.7rem;
+      }
+
+      h1 {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(3rem, 8vw, 7rem);
+        font-weight: 800;
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+        animation: fadeUp 0.6s 0.1s ease both;
+      }
+      h1 .line2 {
+        background: linear-gradient(
+          135deg,
+          var(--accent),
+          var(--accent2),
+          var(--accent3)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: block;
+      }
+      .hero-sub {
+        margin-top: 24px;
+        max-width: 520px;
+        font-size: 1.1rem;
+        color: var(--muted);
+        line-height: 1.7;
+        animation: fadeUp 0.6s 0.2s ease both;
+      }
+      .hero-actions {
+        margin-top: 40px;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        justify-content: center;
+        animation: fadeUp 0.6s 0.3s ease both;
+      }
+      .btn-primary {
+        padding: 16px 36px;
+        border-radius: 100px;
+        font-size: 1rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 8px 32px rgba(124, 92, 252, 0.4);
+        transition: all 0.25s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px rgba(124, 92, 252, 0.6);
+      }
+      .btn-secondary {
+        padding: 16px 36px;
+        border-radius: 100px;
+        font-size: 1rem;
+        font-weight: 500;
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition: all 0.25s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* STATS */
+      .stats-row {
+        display: flex;
+        gap: 48px;
+        margin-top: 64px;
+        justify-content: center;
+        animation: fadeUp 0.6s 0.4s ease both;
+      }
+      .stat {
+        text-align: center;
+      }
+      .stat-num {
+        font-family: "Syne", sans-serif;
+        font-size: 2.2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .stat-label {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      /* ── SUBJECTS GRID ── */
+      #subjects {
+        padding: 80px 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .section-head {
+        text-align: center;
+        margin-bottom: 56px;
+      }
+      .section-head h2 {
+        font-family: "Syne", sans-serif;
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .section-head p {
+        color: var(--muted);
+        margin-top: 12px;
+        font-size: 1rem;
+      }
+
+      .subjects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+      }
+      .subject-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 28px;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .subject-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        background: linear-gradient(135deg, var(--c1), var(--c2));
+        transition: opacity 0.3s;
+      }
+      .subject-card:hover {
+        transform: translateY(-4px);
+        border-color: transparent;
+        box-shadow: var(--glow);
+      }
+      .subject-card:hover::before {
+        opacity: 0.08;
+      }
+
+      .subject-icon {
+        font-size: 2.5rem;
+        margin-bottom: 16px;
+        display: block;
+        position: relative;
+      }
+      .subject-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        position: relative;
+      }
+      .subject-desc {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-top: 8px;
+        line-height: 1.5;
+        position: relative;
+      }
+      .subject-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 20px;
+        position: relative;
+      }
+      .subject-count {
+        font-size: 0.78rem;
+        color: var(--muted);
+        background: var(--surface2);
+        padding: 4px 12px;
+        border-radius: 100px;
+      }
+      .subject-diff {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 100px;
+      }
+      .diff-easy {
+        background: rgba(67, 233, 123, 0.15);
+        color: var(--accent3);
+      }
+      .diff-med {
+        background: rgba(255, 215, 0, 0.15);
+        color: var(--gold);
+      }
+      .diff-hard {
+        background: rgba(252, 92, 125, 0.15);
+        color: var(--accent2);
+      }
+
+      /* ── QUIZ MODAL ── */
+      #quiz-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(12px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      #quiz-overlay.show {
+        display: flex;
+      }
+
+      .quiz-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        width: 100%;
+        max-width: 680px;
+        padding: 48px;
+        position: relative;
+        animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: scale(0.88) translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      .quiz-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .quiz-close:hover {
+        color: var(--text);
+        border-color: var(--accent2);
+      }
+
+      /* Progress bar */
+      .quiz-progress-wrap {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 32px;
+      }
+      .progress-bar {
+        flex: 1;
+        height: 6px;
+        background: var(--surface2);
+        border-radius: 100px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        border-radius: 100px;
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        transition: width 0.4s ease;
+      }
+      .quiz-counter {
+        font-size: 0.82rem;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      /* Timer */
+      .timer-ring {
+        width: 60px;
+        height: 60px;
+        position: relative;
+        flex-shrink: 0;
+      }
+      .timer-ring svg {
+        transform: rotate(-90deg);
+      }
+      .timer-bg {
+        fill: none;
+        stroke: var(--surface2);
+        stroke-width: 4;
+      }
+      .timer-arc {
+        fill: none;
+        stroke: url(#tg);
+        stroke-width: 4;
+        stroke-linecap: round;
+        stroke-dasharray: 157;
+        transition: stroke-dashoffset 1s linear;
+      }
+      .timer-text {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--text);
+      }
+
+      .quiz-subject-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      .quiz-question {
+        font-family: "Syne", sans-serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1.4;
+        margin-bottom: 32px;
+        min-height: 80px;
+      }
+
+      .options-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .option-btn {
+        padding: 18px 20px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--surface2);
+        color: var(--text);
+        cursor: pointer;
+        text-align: left;
+        font-size: 0.9rem;
+        font-family: "DM Sans", sans-serif;
+        transition: all 0.2s;
+        line-height: 1.4;
+        font-weight: 500;
+      }
+      .option-btn:hover {
+        border-color: var(--accent);
+        background: rgba(124, 92, 252, 0.1);
+        transform: scale(1.01);
+      }
+      .option-btn.correct {
+        border-color: var(--accent3) !important;
+        background: rgba(67, 233, 123, 0.15) !important;
+        color: var(--accent3) !important;
+      }
+      .option-btn.wrong {
+        border-color: var(--accent2) !important;
+        background: rgba(252, 92, 125, 0.15) !important;
+        color: var(--accent2) !important;
+      }
+      .option-btn.disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      .option-btn.correct,
+      .option-btn.wrong {
+        cursor: not-allowed;
+      }
+
+      .quiz-feedback {
+        margin-top: 20px;
+        padding: 16px 20px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        display: none;
+      }
+      .quiz-feedback.show {
+        display: block;
+      }
+      .quiz-feedback.ok {
+        background: rgba(67, 233, 123, 0.1);
+        border: 1px solid rgba(67, 233, 123, 0.3);
+        color: var(--accent3);
+      }
+      .quiz-feedback.ko {
+        background: rgba(252, 92, 125, 0.1);
+        border: 1px solid rgba(252, 92, 125, 0.3);
+        color: var(--accent2);
+      }
+
+      .quiz-next {
+        margin-top: 24px;
+        width: 100%;
+        padding: 16px;
+        border-radius: 100px;
+        font-size: 1rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        display: none;
+        font-family: "DM Sans", sans-serif;
+        transition: all 0.25s;
+      }
+      .quiz-next.show {
+        display: block;
+      }
+      .quiz-next:hover {
+        transform: scale(1.02);
+        box-shadow: 0 8px 32px rgba(124, 92, 252, 0.5);
+      }
+
+      /* ── RESULTS ── */
+      .results-screen {
+        text-align: center;
+      }
+      .score-ring {
+        width: 160px;
+        height: 160px;
+        margin: 0 auto 32px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .score-ring svg {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+      }
+      .score-ring-bg {
+        fill: none;
+        stroke: var(--surface2);
+        stroke-width: 8;
+      }
+      .score-ring-fill {
+        fill: none;
+        stroke: url(#sg);
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-dasharray: 408;
+        transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .score-num {
+        font-family: "Syne", sans-serif;
+        font-size: 2.8rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .score-label {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .results-title {
+        font-family: "Syne", sans-serif;
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 12px;
+      }
+      .results-sub {
+        color: var(--muted);
+        margin-bottom: 32px;
+      }
+      .results-badges {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 32px;
+      }
+      .rbadge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 100px;
+        border: 1px solid var(--border);
+        background: var(--surface2);
+        font-size: 0.85rem;
+      }
+      .rbadge span {
+        font-weight: 700;
+      }
+      .results-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+      }
+
+      /* ── LEADERBOARD ── */
+      #leaderboard {
+        padding: 80px 40px;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      .lb-table {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .lb-row {
+        display: grid;
+        grid-template-columns: 60px 1fr 120px 80px;
+        align-items: center;
+        padding: 18px 28px;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s;
+      }
+      .lb-row:last-child {
+        border-bottom: none;
+      }
+      .lb-row:hover {
+        background: var(--surface2);
+      }
+      .lb-row.header {
+        background: var(--surface2);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .lb-rank {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.2rem;
+      }
+      .rank-1 {
+        color: var(--gold);
+      }
+      .rank-2 {
+        color: #c0c0c0;
+      }
+      .rank-3 {
+        color: #cd7f32;
+      }
+      .lb-name {
+        font-weight: 500;
+      }
+      .lb-score {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        color: var(--accent);
+        font-size: 1.1rem;
+      }
+      .lb-badge {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 100px;
+        background: rgba(124, 92, 252, 0.15);
+        color: var(--accent);
+        font-weight: 600;
+        text-align: center;
+      }
+
+      /* ── ABOUT ── */
+      #about {
+        padding: 80px 40px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin-top: 0;
+      }
+      .feature-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 32px;
+      }
+      .feature-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+      }
+      .feature-card h3 {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 10px;
+      }
+      .feature-card p {
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.6;
+      }
+
+      /* ── ANIMATIONS ── */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 600px) {
+        nav {
+          padding: 14px 20px;
+        }
+        .nav-pills {
+          gap: 4px;
+        }
+        .nav-pill {
+          padding: 6px 14px;
+          font-size: 0.78rem;
+        }
+        #subjects,
+        #leaderboard,
+        #about {
+          padding: 60px 20px;
+        }
+        .options-grid {
+          grid-template-columns: 1fr;
+        }
+        .quiz-box {
+          padding: 28px 20px;
+        }
+        .stats-row {
+          gap: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+
+    <!-- NAV -->
+    <nav>
+      <div
+        class="logo"
+        onclick="showSection('home', document.querySelectorAll('.nav-pill')[0])"
+      >
+        Quiz<span>Mind</span>
+      </div>
+      <div class="nav-pills">
+        <button class="nav-pill active" onclick="showSection('home', this)">
+          Accueil
+        </button>
+        <button class="nav-pill" onclick="showSection('subjects', this)">
+          Quiz
+        </button>
+        <button class="nav-pill" onclick="showSection('leaderboard', this)">
+          Classement
+        </button>
+        <button class="nav-pill" onclick="showSection('about', this)">
+          À propos
+        </button>
+      </div>
+    </nav>
+
+    <div class="wrapper">
+      <!-- HOME -->
+      <section id="home" class="section active">
+        <div class="badge">Plateforme d'Apprentissage Interactif</div>
+        <h1>
+          Apprends.<br />
+          <span class="line2">Joue. Progresse.</span>
+        </h1>
+        <p class="hero-sub">
+          Teste tes connaissances avec des quiz immersifs sur Python, l'IA, le
+          Réseau et plus encore. Suis ta progression en temps réel !
+        </p>
+        <div class="hero-actions">
+          <button
+            class="btn-primary"
+            onclick="
+              showSection('subjects', document.querySelectorAll('.nav-pill')[1])
+            "
+          >
+            Commencer un Quiz →
+          </button>
+          <button
+            class="btn-secondary"
+            onclick="
+              showSection('about', document.querySelectorAll('.nav-pill')[3])
+            "
+          >
+            Découvrir
+          </button>
+        </div>
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-num" id="cnt-q">0</div>
+            <div class="stat-label">Questions</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="cnt-s">0</div>
+            <div class="stat-label">Catégories</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="cnt-u">0</div>
+            <div class="stat-label">Apprenants</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBJECTS -->
+      <section id="subjects" class="section" style="display: none">
+        <div class="section-head">
+          <h2>Choisir une Matière</h2>
+          <p>7 modules spécialisés pour tester tes compétences techniques.</p>
+        </div>
+        <div class="subjects-grid" id="subjects-grid"></div>
+      </section>
+
+      <!-- LEADERBOARD -->
+      <section id="leaderboard" class="section" style="display: none">
+        <div class="section-head">
+          <h2>🏆 Classement</h2>
+          <p>Les meilleurs apprenants de la semaine</p>
+        </div>
+        <div class="lb-table">
+          <div class="lb-row header">
+            <div>Rang</div>
+            <div>Joueur</div>
+            <div>Score</div>
+            <div>Niveau</div>
+          </div>
+          <div id="lb-body"></div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="section" style="display: none">
+        <div class="section-head">
+          <h2>Pourquoi QuizMind ?</h2>
+          <p>Une plateforme conçue pour rendre l'apprentissage captivant</p>
+        </div>
+        <div class="features-grid" id="features-grid"></div>
+      </section>
+    </div>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-overlay">
+      <div class="quiz-box" id="quiz-box">
+        <button class="quiz-close" onclick="closeQuiz()">✕</button>
+        <svg width="0" height="0">
+          <defs>
+            <linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7c5cfc" />
+              <stop offset="100%" stop-color="#fc5c7d" />
+            </linearGradient>
+            <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7c5cfc" />
+              <stop offset="100%" stop-color="#43e97b" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div id="quiz-content"></div>
+      </div>
+    </div>
+
+    <script>
+      // ═══════════════════════════════════════
+      //  DATA (30 Questions par catégorie)
+      // ═══════════════════════════════════════
+      const SUBJECTS = [
+        {
+          id: "python",
+          title: "Python",
+          icon: "🐍",
+          desc: "Structures de données, POO et syntaxe Python.",
+          diff: "Moyen",
+          questions: [
+            {
+              q: "Mot-clé pour définir une fonction ?",
+              opts: ["function", "def", "func", "lambda"],
+              ans: 1,
+              exp: '"def" définit une fonction.',
+            },
+            {
+              q: "Structure de données immuable ?",
+              opts: ["Liste", "Dictionnaire", "Set", "Tuple"],
+              ans: 3,
+              exp: "Un tuple ne change pas.",
+            },
+            {
+              q: "Bibliothèque d'analyse de données ?",
+              opts: ["Flask", "Pandas", "Pygame", "Django"],
+              ans: 1,
+              exp: "Pandas est la référence.",
+            },
+            {
+              q: "Constructeur d'une classe ?",
+              opts: ["__init__", "__start__", "__new__", "constructor"],
+              ans: 0,
+              exp: "__init__ initialise l'objet.",
+            },
+            {
+              q: "Que fait range(5) ?",
+              opts: ["0-5", "1-5", "0-4", "5"],
+              ans: 2,
+              exp: "Génère 0, 1, 2, 3, 4.",
+            },
+            {
+              q: "Comment ajouter à une liste ?",
+              opts: ["add()", "push()", "append()", "insert_end()"],
+              ans: 2,
+              exp: "append() ajoute à la fin.",
+            },
+            {
+              q: "Extension des fichiers Python ?",
+              opts: [".pt", ".py", ".pyth", ".ptn"],
+              ans: 1,
+              exp: ".py est l'extension standard.",
+            },
+            {
+              q: "Opérateur de puissance ?",
+              opts: ["^", "**", "exp()", "pow"],
+              ans: 1,
+              exp: "** est utilisé pour x puissance y.",
+            },
+            {
+              q: "Comment obtenir la longueur d'une liste ?",
+              opts: ["length()", "size()", "len()", "count()"],
+              ans: 2,
+              exp: "len() retourne la taille.",
+            },
+            {
+              q: "Quel symbole pour un commentaire ?",
+              opts: ["//", "#", "/*", "--"],
+              ans: 1,
+              exp: "# commence un commentaire.",
+            },
+            {
+              q: "Transformer en entier ?",
+              opts: ["to_int()", "int()", "Integer()", "asInt"],
+              ans: 1,
+              exp: "int() convertit une chaîne ou float.",
+            },
+            {
+              q: "Sortir d'une boucle ?",
+              opts: ["exit", "stop", "break", "quit"],
+              ans: 2,
+              exp: "break arrête la boucle.",
+            },
+            {
+              q: "Supprimer les espaces ?",
+              opts: ["trim()", "strip()", "clean()", "cut()"],
+              ans: 1,
+              exp: "strip() enlève les blancs.",
+            },
+            {
+              q: "Vérifier l'appartenance ?",
+              opts: ["in", "has", "contains", "exists"],
+              ans: 0,
+              exp: "x in list vérifie si x y est.",
+            },
+            {
+              q: "Dictionnaire vide ?",
+              opts: ["[]", "{}", "set()", "dict[]"],
+              ans: 1,
+              exp: "{} crée un dictionnaire.",
+            },
+            {
+              q: "Importer un module ?",
+              opts: ["include", "using", "import", "require"],
+              ans: 2,
+              exp: "import charge les outils.",
+            },
+            {
+              q: "Type de données de 3.14 ?",
+              opts: ["int", "float", "decimal", "real"],
+              ans: 1,
+              exp: "C'est un nombre flottant.",
+            },
+            {
+              q: "Vrai ou Faux ?",
+              opts: ["True/False", "true/false", "1/0", "Yes/No"],
+              ans: 0,
+              exp: "True et False sont capitalisés.",
+            },
+            {
+              q: "Concaténer deux chaînes ?",
+              opts: ["&", "+", "concat()", ".join"],
+              ans: 1,
+              exp: "+ assemble les chaînes.",
+            },
+            {
+              q: "Supprimer un item par index ?",
+              opts: ["remove()", "delete()", "pop()", "clear()"],
+              ans: 2,
+              exp: "pop(index) retire et renvoie.",
+            },
+            {
+              q: "Créer un environnement virtuel ?",
+              opts: ["venv", "virt", "env", "pyenv"],
+              ans: 0,
+              exp: "python -m venv nom.",
+            },
+            {
+              q: "Arguments variables ?",
+              opts: ["*args", "&vars", "@list", "$args"],
+              ans: 0,
+              exp: "*args permet n arguments.",
+            },
+            {
+              q: "Gérer les erreurs ?",
+              opts: ["catch", "try/except", "handle", "error"],
+              ans: 1,
+              exp: "try/except attrape l'erreur.",
+            },
+            {
+              q: "Dernier item d'une liste ?",
+              opts: ["list[end]", "list[-1]", "list[last]", "list.last()"],
+              ans: 1,
+              exp: "-1 est l'index de fin.",
+            },
+            {
+              q: "Qu'est-ce qu'un lambda ?",
+              opts: [
+                "Une boucle",
+                "Une fonction anonyme",
+                "Une classe",
+                "Un module",
+              ],
+              ans: 1,
+              exp: "Petite fonction sur une ligne.",
+            },
+            {
+              q: "Ouvrir un fichier ?",
+              opts: ["read()", "open()", "load()", "start()"],
+              ans: 1,
+              exp: "open() retourne un handler.",
+            },
+            {
+              q: "Reste de la division ?",
+              opts: ["/", "%", "//", "div"],
+              ans: 1,
+              exp: "% est le modulo.",
+            },
+            {
+              q: "Héritage simple ?",
+              opts: [
+                "class A : B",
+                "class A(B)",
+                "class A extends B",
+                "class A <- B",
+              ],
+              ans: 1,
+              exp: "Le parent est entre parenthèses.",
+            },
+            {
+              q: "Convertir en chaîne ?",
+              opts: ["toString()", "str()", "String()", "val()"],
+              ans: 1,
+              exp: "str() transforme l'objet.",
+            },
+            {
+              q: "Python est-il compilé ?",
+              opts: ["Oui", "Non", "Interprété", "Hybride"],
+              ans: 2,
+              exp: "Python est un langage interprété.",
+            },
+          ],
+          c1: "#3776ab",
+          c2: "#ffd343",
+        },
+        {
+          id: "ai",
+          title: "IA",
+          icon: "🤖",
+          desc: "Concepts fondamentaux et intelligence artificielle.",
+          diff: "Difficile",
+          questions: [
+            {
+              q: "Père de l'IA ?",
+              opts: [
+                "Alan Turing",
+                "Bill Gates",
+                "Elon Musk",
+                "Mark Zuckerberg",
+              ],
+              ans: 0,
+              exp: "Turing a posé les bases.",
+            },
+            {
+              q: "Que teste le Test de Turing ?",
+              opts: ["Vitesse", "Sécurité", "Intelligence humaine", "Poids"],
+              ans: 2,
+              exp: "La capacité à imiter l'humain.",
+            },
+            {
+              q: "Langage historique de l'IA ?",
+              opts: ["Java", "Lisp", "C#", "Ruby"],
+              ans: 1,
+              exp: "Lisp (List Processing) était roi.",
+            },
+            {
+              q: "Que signifie NLP ?",
+              opts: [
+                "New Logic Port",
+                "Natural Language Processing",
+                "Network Link",
+                "None",
+              ],
+              ans: 1,
+              exp: "Traitement du langage naturel.",
+            },
+            {
+              q: "Un système expert mimique...",
+              opts: ["Un enfant", "Un expert humain", "Un robot", "Un animal"],
+              ans: 1,
+              exp: "Utilise des règles de logique.",
+            },
+            {
+              q: "Recherche A* utilise...",
+              opts: ["Heuristique", "Force brute", "Hasard", "Rien"],
+              ans: 0,
+              exp: "Heuristique pour guider la recherche.",
+            },
+            {
+              q: 'IA "Faible" vs "Forte" ?',
+              opts: ["Taille", "Capacité générale", "Prix", "Vitesse"],
+              ans: 1,
+              exp: "La forte a une conscience générale.",
+            },
+            {
+              q: "IA symbolique utilise...",
+              opts: ["Neurones", "Symboles et logique", "Pixels", "Sons"],
+              ans: 1,
+              exp: "Approche classique de l'IA.",
+            },
+            {
+              q: "Réseau de neurones inspiré de...",
+              opts: ["Météo", "Cerveau", "Économie", "Plantes"],
+              ans: 1,
+              exp: "Imite les neurones biologiques.",
+            },
+            {
+              q: "Deep Blue a battu qui aux échecs ?",
+              opts: ["Kasparov", "Carlsen", "Fisher", "Anand"],
+              ans: 0,
+              exp: "Match historique en 1997.",
+            },
+            {
+              q: "Prolog est basé sur...",
+              opts: ["Objets", "Logique", "Fonctions", "Événements"],
+              ans: 1,
+              exp: "Programmations en logique.",
+            },
+            {
+              q: "Un agent intelligent interagit avec...",
+              opts: ["Le vide", "L'environnement", "Le code", "Rien"],
+              ans: 1,
+              exp: "Perçoit et agit sur son milieu.",
+            },
+            {
+              q: "Algorithme Minimax pour...",
+              opts: ["Jeux", "Tri", "Calcul", "Météo"],
+              ans: 0,
+              exp: "Optimisation pour jeux à 2 joueurs.",
+            },
+            {
+              q: "IA générative crée...",
+              opts: ["Du code", "Du nouveau contenu", "Des erreurs", "Rien"],
+              ans: 1,
+              exp: "Ex: ChatGPT créant du texte.",
+            },
+            {
+              q: "Éthique de l'IA concerne...",
+              opts: [
+                "Le prix",
+                "Le biais et la sécurité",
+                "La couleur",
+                "La marque",
+              ],
+              ans: 1,
+              exp: "Très important pour l'équité.",
+            },
+            {
+              q: "Big Data est crucial pour...",
+              opts: [
+                "Le matériel",
+                "L'entraînement des modèles",
+                "L'affichage",
+                "Le clavier",
+              ],
+              ans: 1,
+              exp: "Plus de données = meilleurs modèles.",
+            },
+            {
+              q: "Neurone artificiel calcule...",
+              opts: ["Une somme pondérée", "Une racine", "Un sinus", "Rien"],
+              ans: 0,
+              exp: "Poids * Entrées + Biais.",
+            },
+            {
+              q: "Inférence signifie...",
+              opts: ["Copier", "Déduire une conclusion", "Effacer", "Calculer"],
+              ans: 1,
+              exp: "Appliquer des règles de logique.",
+            },
+            {
+              q: "Vision par ordinateur sert à...",
+              opts: ["Écouter", "Interpréter des images", "Trier", "Compter"],
+              ans: 1,
+              exp: "Reconnaissance d'objets, etc.",
+            },
+            {
+              q: "IA dans les voitures ?",
+              opts: ["Conduite autonome", "Pneus", "Vitres", "Portes"],
+              ans: 0,
+              exp: "Ex: Tesla Autopilot.",
+            },
+            {
+              q: "Test de Turing a été créé en...",
+              opts: ["1950", "1980", "2000", "1920"],
+              ans: 0,
+              exp: 'Article "Computing Machinery and Intelligence".',
+            },
+            {
+              q: "La Singularité est...",
+              opts: [
+                "Un bug",
+                "Point où l'IA dépasse l'humain",
+                "Un site",
+                "Un processeur",
+              ],
+              ans: 1,
+              exp: "Concept futuriste de dépassement.",
+            },
+            {
+              q: "Machine Learning est une branche de...",
+              opts: ["Web", "IA", "Réseau", "Hardware"],
+              ans: 1,
+              exp: "L'apprentissage automatique est clé.",
+            },
+            {
+              q: "Arbre de décision aide à...",
+              opts: ["Arroser", "Prendre des décisions", "Dessiner", "Écrire"],
+              ans: 1,
+              exp: "Structure de choix logiques.",
+            },
+            {
+              q: "Algorithme génétique inspiré de...",
+              opts: ["Moteurs", "Évolution naturelle", "Musique", "Cuisine"],
+              ans: 1,
+              exp: "Mutation et sélection.",
+            },
+            {
+              q: "Un chatbot simule...",
+              opts: ["Un serveur", "Une conversation", "Un jeu", "Un calcul"],
+              ans: 1,
+              exp: "Ex: SAV automatisé.",
+            },
+            {
+              q: "Deep Learning utilise...",
+              opts: [
+                "1 couche",
+                "Plusieurs couches cachées",
+                "0 couche",
+                "Rien",
+              ],
+              ans: 1,
+              exp: 'D\'où le terme "Deep".',
+            },
+            {
+              q: "IA en médecine sert à...",
+              opts: ["Facturer", "Diagnostic assisté", "Nettoyer", "Rien"],
+              ans: 1,
+              exp: "Analyse de scans, etc.",
+            },
+            {
+              q: "Robotique est le lien entre...",
+              opts: [
+                "Logiciel et matériel",
+                "Ciel et terre",
+                "Eau et feu",
+                "Rien",
+              ],
+              ans: 0,
+              exp: "Action physique via code.",
+            },
+            {
+              q: "AlphaGo a battu un champion de...",
+              opts: ["Échecs", "Go", "Poker", "Dames"],
+              ans: 1,
+              exp: "Victoire contre Lee Sedol.",
+            },
+          ],
+          c1: "#7c5cfc",
+          c2: "#fc5c7d",
+        },
+        {
+          id: "ml",
+          title: "Machine Learning",
+          icon: "📊",
+          desc: "Apprentissage supervisé, non-supervisé et modèles.",
+          diff: "Moyen",
+          questions: [
+            {
+              q: "Données étiquetées = ?",
+              opts: ["Supervisé", "Non-supervisé", "Renforcement", "Aléatoire"],
+              ans: 0,
+              exp: "Les étiquettes guident l'apprentissage.",
+            },
+            {
+              q: "Overfitting = ?",
+              opts: ["Simple", "Trop complexe", "Bon", "Rapide"],
+              ans: 1,
+              exp: "Le modèle apprend le bruit.",
+            },
+            {
+              q: "Algorithme de classification ?",
+              opts: ["K-Means", "Régression Linéaire", "Random Forest", "ACP"],
+              ans: 2,
+              exp: "Forêt d'arbres pour classer.",
+            },
+            {
+              q: "Que mesure l'Accuracy ?",
+              opts: ["Vitesse", "Bonnes prédictions", "Coût", "Taille"],
+              ans: 1,
+              exp: "Taux de succès global.",
+            },
+            {
+              q: "K-Means sert au...",
+              opts: ["Régression", "Clustering", "Deep Learning", "Tri"],
+              ans: 1,
+              exp: "Regroupe les données similaires.",
+            },
+            {
+              q: "Régression prédit...",
+              opts: ["Classes", "Valeurs continues", "Images", "Sons"],
+              ans: 1,
+              exp: "Ex: Prix d'une maison.",
+            },
+            {
+              q: "Variable à prédire s'appelle...",
+              opts: ["Feature", "Label / Target", "Biais", "Poids"],
+              ans: 1,
+              exp: "Cible de l'apprentissage.",
+            },
+            {
+              q: "Entraînement vs Test ?",
+              opts: ["50/50", "80/20 typiquement", "0/100", "100/0"],
+              ans: 1,
+              exp: "Séparer pour valider.",
+            },
+            {
+              q: "Biais vs Variance ?",
+              opts: ["Un jeu", "Compromis fondamental", "Une erreur", "Rien"],
+              ans: 1,
+              exp: "Équilibre complexité/erreur.",
+            },
+            {
+              q: "Matrice de confusion montre...",
+              opts: [
+                "Des chiffres",
+                "Erreurs de classement",
+                "Le temps",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Vrais/Faux Positifs/Négatifs.",
+            },
+            {
+              q: "F1-Score combine...",
+              opts: [
+                "Temps et Prix",
+                "Précision et Rappel",
+                "Taille et Poids",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Moyenne harmonique.",
+            },
+            {
+              q: "Gradient Descent sert à...",
+              opts: [
+                "Monter",
+                "Minimiser la fonction de perte",
+                "Calculer",
+                "Afficher",
+              ],
+              ans: 1,
+              exp: "Optimisation itérative.",
+            },
+            {
+              q: "Apprentissage non-supervisé cherche...",
+              opts: [
+                "Des labels",
+                "Des structures cachées",
+                "Rien",
+                "Des erreurs",
+              ],
+              ans: 1,
+              exp: "Pas besoin d'étiquettes.",
+            },
+            {
+              q: "ACP (PCA) sert à...",
+              opts: [
+                "Augmenter",
+                "Réduire la dimensionnalité",
+                "Trier",
+                "Colorer",
+              ],
+              ans: 1,
+              exp: "Simplifier sans perdre trop d'info.",
+            },
+            {
+              q: "Cross-validation sert à...",
+              opts: ["Vérifier", "Évaluer la robustesse", "Copier", "Effacer"],
+              ans: 1,
+              exp: "Validation croisée (K-Fold).",
+            },
+            {
+              q: "Underfitting = ?",
+              opts: [
+                "Modèle trop simple",
+                "Modèle trop complexe",
+                "Bon",
+                "Parfait",
+              ],
+              ans: 0,
+              exp: "Le modèle ne saisit pas la tendance.",
+            },
+            {
+              q: "Support Vector Machine (SVM) cherche...",
+              opts: ["Un point", "Un hyperplan optimal", "Un cercle", "Rien"],
+              ans: 1,
+              exp: "Sépare les classes au maximum.",
+            },
+            {
+              q: "Apprentissage par renforcement utilise...",
+              opts: [
+                "Des images",
+                "Récompenses / Punitions",
+                "Des sons",
+                "Des textes",
+              ],
+              ans: 1,
+              exp: "Apprend par interaction.",
+            },
+            {
+              q: "Lequel est un ensemble method ?",
+              opts: ["Logistic Regression", "XGBoost", "KNN", "SVM"],
+              ans: 1,
+              exp: "Combine plusieurs modèles.",
+            },
+            {
+              q: "KNN (K-Nearest Neighbors) utilise...",
+              opts: ["Logique", "Distance entre voisins", "Hasard", "Météo"],
+              ans: 1,
+              exp: "Classe selon les plus proches.",
+            },
+            {
+              q: "Feature Engineering est...",
+              opts: ["Réparer", "Créer des variables utiles", "Trier", "Coder"],
+              ans: 1,
+              exp: "Améliore la performance.",
+            },
+            {
+              q: "Normalisation des données aide à...",
+              opts: ["Colorer", "Mettre à l'échelle", "Effacer", "Trier"],
+              ans: 1,
+              exp: "Évite que les grandes valeurs dominent.",
+            },
+            {
+              q: "Naïve Bayes basé sur...",
+              opts: ["Théorème de Bayes", "Pythagore", "Thalès", "Rien"],
+              ans: 0,
+              exp: "Probabilités conditionnelles.",
+            },
+            {
+              q: 'Une "époque" (epoch) est...',
+              opts: [
+                "Un an",
+                "Un passage complet des données",
+                "Un bug",
+                "Une seconde",
+              ],
+              ans: 1,
+              exp: "Cycle d'entraînement.",
+            },
+            {
+              q: "Hyperparamètre est réglé...",
+              opts: ["Pendant", "Avant l'entraînement", "Après", "Jamais"],
+              ans: 1,
+              exp: "Ex: Taux d'apprentissage.",
+            },
+            {
+              q: "Sigmoïde compresse entre...",
+              opts: ["0 et 1", "-1 et 1", "0 et 100", "Rien"],
+              ans: 0,
+              exp: "Souvent en logistique.",
+            },
+            {
+              q: "Scikit-learn est pour...",
+              opts: ["Web", "Machine Learning en Python", "Jeux", "Mobile"],
+              ans: 1,
+              exp: "La bibliothèque phare.",
+            },
+            {
+              q: "Outlier est...",
+              opts: [
+                "Un ami",
+                "Une donnée aberrante",
+                "Un titre",
+                "Un fichier",
+              ],
+              ans: 1,
+              exp: "Point loin du reste.",
+            },
+            {
+              q: "Régression Logistique est pour...",
+              opts: ["Valeurs", "Classification binaire", "Sons", "Rien"],
+              ans: 1,
+              exp: "Malgré son nom, c'est du classement.",
+            },
+            {
+              q: "Inférence en ML ?",
+              opts: [
+                "Prédire sur de nouvelles données",
+                "Effacer",
+                "Entraîner",
+                "Coder",
+              ],
+              ans: 0,
+              exp: "Utiliser le modèle fini.",
+            },
+          ],
+          c1: "#43e97b",
+          c2: "#00d2ff",
+        },
+        {
+          id: "dl",
+          title: "Deep Learning",
+          icon: "🧠",
+          desc: "Réseaux de neurones profonds et architectures.",
+          diff: "Difficile",
+          questions: [
+            {
+              q: "Composant mimant le cerveau ?",
+              opts: ["Transistor", "Neurone artificiel", "Registre", "Bit"],
+              ans: 1,
+              exp: "Inspiré du vivant.",
+            },
+            {
+              q: "Fonction d'activation ReLU ?",
+              opts: ["Non-linéarité", "Tri", "Calcul", "Affichage"],
+              ans: 0,
+              exp: "Très courante (f(x)=max(0,x)).",
+            },
+            {
+              q: "Architecture pour images ?",
+              opts: ["RNN", "CNN", "LSTM", "GAN"],
+              ans: 1,
+              exp: "Convolutional Neural Networks.",
+            },
+            {
+              q: "Backpropagation sert à...",
+              opts: [
+                "Afficher",
+                "Mettre à jour les poids",
+                "Sauvegarder",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Calcule le gradient de l'erreur.",
+            },
+            {
+              q: "Framework Google ?",
+              opts: ["PyTorch", "TensorFlow", "Caffe", "Theano"],
+              ans: 1,
+              exp: "Lancé en 2015.",
+            },
+            {
+              q: '"Deep" signifie...',
+              opts: ["Cher", "Beaucoup de couches cachées", "Sombre", "Rapide"],
+              ans: 1,
+              exp: "Plusieurs niveaux de neurones.",
+            },
+            {
+              q: "Architecture pour texte / séquences ?",
+              opts: ["CNN", "RNN / LSTM", "Perceptron", "Rien"],
+              ans: 1,
+              exp: "Gère la mémoire temporelle.",
+            },
+            {
+              q: "GAN crée...",
+              opts: ["Bugs", "Images / Données réalistes", "Sons", "Textes"],
+              ans: 1,
+              exp: "Réseaux adverses génératifs.",
+            },
+            {
+              q: "Framework Meta (Facebook) ?",
+              opts: ["TensorFlow", "PyTorch", "Keras", "Scikit"],
+              ans: 1,
+              exp: "Très flexible et populaire.",
+            },
+            {
+              q: "Dropout sert à...",
+              opts: ["Abandonner", "Éviter l'overfitting", "Calculer", "Trier"],
+              ans: 1,
+              exp: "Désactive des neurones au hasard.",
+            },
+            {
+              q: "Perceptron est...",
+              opts: [
+                "Un ordinateur",
+                "Le plus simple neurone",
+                "Un robot",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Modèle de base de Rosenblatt.",
+            },
+            {
+              q: "Softmax transforme en...",
+              opts: ["Entiers", "Probabilités", "Sons", "Images"],
+              ans: 1,
+              exp: "Somme = 1, utile en sortie.",
+            },
+            {
+              q: "Batch Normalization aide à...",
+              opts: [
+                "Nettoyer",
+                "Stabiliser l'entraînement",
+                "Colorer",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Accélère la convergence.",
+            },
+            {
+              q: "Pooling (dans CNN) sert à...",
+              opts: [
+                "Ajouter",
+                "Réduire la taille spatiale",
+                "Trier",
+                "Calculer",
+              ],
+              ans: 1,
+              exp: "Garde l'essentiel (Max Pooling).",
+            },
+            {
+              q: "Learning Rate (Taux d'apprentissage) ?",
+              opts: [
+                "Vitesse de frappe",
+                "Taille du pas de descente",
+                "Prix",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Crucial pour l'optimisation.",
+            },
+            {
+              q: "Transfer Learning consiste à...",
+              opts: [
+                "Copier",
+                "Réutiliser un modèle pré-entraîné",
+                "Vendre",
+                "Effacer",
+              ],
+              ans: 1,
+              exp: "Gain de temps et performance.",
+            },
+            {
+              q: "Early Stopping arrête...",
+              opts: [
+                "La machine",
+                "L'entraînement avant sur-apprentissage",
+                "Le quiz",
+                "Le code",
+              ],
+              ans: 1,
+              exp: "Stop si l'erreur de validation remonte.",
+            },
+            {
+              q: "Architecture Transformer utilise...",
+              opts: ["Moteurs", "Mécanisme d'attention", "Pneus", "Rien"],
+              ans: 1,
+              exp: "Base des modèles GPT/BERT.",
+            },
+            {
+              q: "Exploding Gradient est...",
+              opts: [
+                "Un feu",
+                "Instabilité des poids",
+                "Un bug mineur",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Valeurs trop grandes en retour.",
+            },
+            {
+              q: "Vanishing Gradient est...",
+              opts: [
+                "Disparition",
+                "Les poids ne changent plus",
+                "Un titre",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Gradients trop petits en retour.",
+            },
+            {
+              q: "Neurone de sortie pour classement binaire ?",
+              opts: ["10", "1 avec sigmoïde", "0", "Rien"],
+              ans: 1,
+              exp: "Donne une probabilité 0 à 1.",
+            },
+            {
+              q: "GPU est préféré au CPU pour DL car...",
+              opts: [
+                "C'est plus joli",
+                "Calcul parallèle massif",
+                "C'est moins cher",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Calcul matriciel très rapide.",
+            },
+            {
+              q: "Poids (Weights) sont...",
+              opts: [
+                "La masse",
+                "Paramètres appris par le réseau",
+                "Des chiffres",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Représentent la force des liens.",
+            },
+            {
+              q: "Biais (Bias) permet de...",
+              opts: [
+                "Mentir",
+                "Décaler la fonction d'activation",
+                "Trier",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Ajuste le seuil de déclenchement.",
+            },
+            {
+              q: "Architecture ResNet introduit...",
+              opts: [
+                "Sommeil",
+                "Connexions résiduelles (skips)",
+                "Couleurs",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Aide à entraîner des réseaux très profonds.",
+            },
+            {
+              q: "Keras est une...",
+              opts: [
+                "Marque de café",
+                "API de haut niveau pour DL",
+                "Voiture",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Simplifie l'utilisation de TF.",
+            },
+            {
+              q: "Optimiseur Adam est...",
+              opts: [
+                "Un homme",
+                "Algorithme d'optimisation adaptatif",
+                "Un fichier",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Très efficace par défaut.",
+            },
+            {
+              q: "ImageNet est une...",
+              opts: [
+                "Internet",
+                "Base de données géante d'images",
+                "Marque",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Crucial pour les CNN.",
+            },
+            {
+              q: "Autoencoder sert à...",
+              opts: [
+                "Encoder des vidéos",
+                "Compression / Débruitage",
+                "Trier",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Apprend une représentation compressée.",
+            },
+            {
+              q: "LSTM est une variante de...",
+              opts: ["CNN", "RNN", "MLP", "GAN"],
+              ans: 1,
+              exp: "Long Short-Term Memory.",
+            },
+          ],
+          c1: "#fc5c7d",
+          c2: "#f7971e",
+        },
+        {
+          id: "java",
+          title: "Java",
+          icon: "☕",
+          desc: "POO, JVM et développement robuste.",
+          diff: "Moyen",
+          questions: [
+            {
+              q: "Que signifie WORA ?",
+              opts: [
+                "Write Once, Run Anywhere",
+                "Work On Apps",
+                "Win On RAM",
+                "None",
+              ],
+              ans: 0,
+              exp: "Portabilité via JVM.",
+            },
+            {
+              q: "Outil exécute le Bytecode ?",
+              opts: ["JDK", "JRE", "JVM", "IDE"],
+              ans: 2,
+              exp: "Cœur de Java.",
+            },
+            {
+              q: "Gère automatiquement la mémoire ?",
+              opts: [
+                "Pointer",
+                "Garbage Collector",
+                "Memory Box",
+                "Task Manager",
+              ],
+              ans: 1,
+              exp: "Libère les objets inutiles.",
+            },
+            {
+              q: 'Mot-clé "final" sur une classe ?',
+              opts: ["Instanciation", "Héritage impossible", "Vitesse", "Rien"],
+              ans: 1,
+              exp: "Pas de sous-classes.",
+            },
+            {
+              q: "Interface avec corps de méthode ?",
+              opts: ["Non", 'Seulement "default"', "Oui", "Privées"],
+              ans: 1,
+              exp: "Depuis Java 8.",
+            },
+            {
+              q: "Extension source Java ?",
+              opts: [".jv", ".java", ".class", ".obj"],
+              ans: 1,
+              exp: ".java pour le code source.",
+            },
+            {
+              q: "Extension compilée Java ?",
+              opts: [".exe", ".class", ".bin", ".jar"],
+              ans: 1,
+              exp: "Le bytecode est en .class.",
+            },
+            {
+              q: "Parent de toutes les classes ?",
+              opts: ["Base", "Object", "Root", "Main"],
+              ans: 1,
+              exp: "java.lang.Object.",
+            },
+            {
+              q: "Lancer un programme ?",
+              opts: ["start()", "main()", "run()", "init()"],
+              ans: 1,
+              exp: "public static void main(String[] args).",
+            },
+            {
+              q: "Type primitif pour 3.14 ?",
+              opts: ["int", "float", "double", "real"],
+              ans: 2,
+              exp: "double est le défaut pour décimaux.",
+            },
+            {
+              q: "Héritage multiple de classes ?",
+              opts: ["Oui", "Non", "Seulement 2", "Via interfaces"],
+              ans: 1,
+              exp: "Java ne supporte pas l'héritage multiple direct.",
+            },
+            {
+              q: "Mot-clé pour hériter ?",
+              opts: ["implements", "extends", "inherits", "from"],
+              ans: 1,
+              exp: "extends pour les classes.",
+            },
+            {
+              q: "Mot-clé pour interface ?",
+              opts: ["implements", "extends", "inherits", "from"],
+              ans: 0,
+              exp: "implements pour les contrats.",
+            },
+            {
+              q: "Package standard ?",
+              opts: ["java.base", "java.lang", "java.util", "java.io"],
+              ans: 1,
+              exp: "Importé par défaut.",
+            },
+            {
+              q: "Variable globale de classe ?",
+              opts: ["final", "static", "public", "global"],
+              ans: 1,
+              exp: "Appartient à la classe, pas à l'objet.",
+            },
+            {
+              q: '"this" réfère à...',
+              opts: ["Parent", "Objet actuel", "Classe", "Rien"],
+              ans: 1,
+              exp: "Référence l'instance courante.",
+            },
+            {
+              q: '"super" réfère à...',
+              opts: ["Parent", "Objet actuel", "Classe", "Rien"],
+              ans: 0,
+              exp: "Référence la classe mère.",
+            },
+            {
+              q: "Exception non gérée arrête...",
+              opts: ["Le PC", "Le programme", "Le clavier", "Rien"],
+              ans: 1,
+              exp: "Crash si non attrapée.",
+            },
+            {
+              q: "Bloc pour exceptions ?",
+              opts: ["try/catch", "if/else", "switch", "while"],
+              ans: 0,
+              exp: "Structure de gestion standard.",
+            },
+            {
+              q: "ArrayList vs Array ?",
+              opts: [
+                "Même chose",
+                "ArrayList est dynamique",
+                "Array est plus lent",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "ArrayList change de taille.",
+            },
+            {
+              q: "Constructeur a un type de retour ?",
+              opts: ["int", "void", "Aucun", "String"],
+              ans: 2,
+              exp: "Il ne retourne rien (même pas void).",
+            },
+            {
+              q: "Surcharge (Overloading) ?",
+              opts: [
+                "Même nom, signatures différentes",
+                "Même signature",
+                "Changer de code",
+                "Rien",
+              ],
+              ans: 0,
+              exp: "Compile-time polymorphism.",
+            },
+            {
+              q: "Redéfinition (Overriding) ?",
+              opts: [
+                "Même nom",
+                "Signature identique chez l'enfant",
+                "Hasard",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Runtime polymorphism.",
+            },
+            {
+              q: "Modificateur par défaut ?",
+              opts: ["public", "private", "package-private", "protected"],
+              ans: 2,
+              exp: "Visible dans le même package.",
+            },
+            {
+              q: "String est-il mutable ?",
+              opts: ["Oui", "Non", "Parfois", "Rien"],
+              ans: 1,
+              exp: "Les Strings sont immuables.",
+            },
+            {
+              q: "Concaténer efficace ?",
+              opts: ["+", "StringBuilder", "concat()", "&"],
+              ans: 1,
+              exp: "StringBuilder évite de créer trop d'objets.",
+            },
+            {
+              q: "Taille d'un int (bits) ?",
+              opts: ["8", "16", "32", "64"],
+              ans: 2,
+              exp: "Standard 32-bit.",
+            },
+            {
+              q: "Booléen Java ?",
+              opts: ["true/false", "True/False", "0/1", "Yes/No"],
+              ans: 0,
+              exp: "Minuscules.",
+            },
+            {
+              q: "Interface peut-elle être instanciée ?",
+              opts: ["Oui", "Non", "Seulement si vide", "Rien"],
+              ans: 1,
+              exp: "On instancie une classe l'implémentant.",
+            },
+            {
+              q: "JDK contient...",
+              opts: ["JRE + outils de dév", "Seulement JRE", "Le code", "Rien"],
+              ans: 0,
+              exp: "Java Development Kit.",
+            },
+          ],
+          c1: "#f8981d",
+          c2: "#5382a1",
+        },
+        {
+          id: "network",
+          title: "Réseau",
+          icon: "🌐",
+          desc: "Protocoles, couches OSI et sécurité.",
+          diff: "Facile",
+          questions: [
+            {
+              q: "Couche OSI adresses IP ?",
+              opts: ["Physique", "Liaison", "Réseau", "Transport"],
+              ans: 2,
+              exp: "Couche 3.",
+            },
+            {
+              q: "Rôle du DNS ?",
+              opts: ["Mail", "Traduire noms en IP", "Sécurité", "Cache"],
+              ans: 1,
+              exp: "Ex: google.com -> 8.8.8.8.",
+            },
+            {
+              q: "Port HTTPS ?",
+              opts: ["80", "21", "443", "25"],
+              ans: 2,
+              exp: "Port sécurisé standard.",
+            },
+            {
+              q: "Protocole transport fiable ?",
+              opts: ["UDP", "TCP", "IP", "ICMP"],
+              ans: 1,
+              exp: "Vérifie l'arrivée des paquets.",
+            },
+            {
+              q: "Signification LAN ?",
+              opts: ["Large", "Local Area Network", "Level", "None"],
+              ans: 1,
+              exp: "Réseau local.",
+            },
+            {
+              q: "Nombre de couches OSI ?",
+              opts: ["4", "5", "7", "9"],
+              ans: 2,
+              exp: "Physique à Application.",
+            },
+            {
+              q: "Protocole pour envoyer des mails ?",
+              opts: ["HTTP", "SMTP", "FTP", "POP3"],
+              ans: 1,
+              exp: "Simple Mail Transfer Protocol.",
+            },
+            {
+              q: "Protocole pour recevoir des mails ?",
+              opts: ["SMTP", "POP3 / IMAP", "DNS", "SSH"],
+              ans: 1,
+              exp: "Post Office Protocol.",
+            },
+            {
+              q: "Adresse MAC est sur la couche...",
+              opts: ["1", "2 (Liaison)", "3", "4"],
+              ans: 1,
+              exp: "Adresse physique de la carte.",
+            },
+            {
+              q: "Que fait un Switch ?",
+              opts: [
+                "Relie des réseaux",
+                "Relie des équipements (LAN)",
+                "Amplifie",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Travaille par adresse MAC.",
+            },
+            {
+              q: "Que fait un Router ?",
+              opts: [
+                "Relie des PC",
+                "Relie des réseaux différents",
+                "Filtre",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Travaille par adresse IP.",
+            },
+            {
+              q: "Ping utilise quel protocole ?",
+              opts: ["TCP", "UDP", "ICMP", "HTTP"],
+              ans: 2,
+              exp: "Internet Control Message Protocol.",
+            },
+            {
+              q: "Adresse IPv4 (bits) ?",
+              opts: ["16", "32", "64", "128"],
+              ans: 1,
+              exp: "Ex: 192.168.1.1.",
+            },
+            {
+              q: "Adresse IPv6 (bits) ?",
+              opts: ["32", "64", "128", "256"],
+              ans: 2,
+              exp: "Ex: 2001:0db8:...",
+            },
+            {
+              q: "Serveur DHCP sert à...",
+              opts: [
+                "Sécuriser",
+                "Donner des IP automatiquement",
+                "Trier",
+                "Mémoriser",
+              ],
+              ans: 1,
+              exp: "Dynamic Host Configuration Protocol.",
+            },
+            {
+              q: "Port HTTP ?",
+              opts: ["80", "443", "22", "21"],
+              ans: 0,
+              exp: "Non sécurisé.",
+            },
+            {
+              q: "Port SSH ?",
+              opts: ["21", "22", "23", "25"],
+              ans: 1,
+              exp: "Accès distant sécurisé.",
+            },
+            {
+              q: "Pare-feu (Firewall) sert à...",
+              opts: ["Chauffer", "Filtrer le trafic", "Éteindre", "Coder"],
+              ans: 1,
+              exp: "Sécurité réseau.",
+            },
+            {
+              q: "VPN crée un...",
+              opts: ["Tunnel sécurisé", "Nouveau PC", "Fichier", "Site"],
+              ans: 0,
+              exp: "Virtual Private Network.",
+            },
+            {
+              q: "NAT sert à...",
+              opts: [
+                "Trier",
+                "Partager une IP publique",
+                "Effacer",
+                "Calculer",
+              ],
+              ans: 1,
+              exp: "Network Address Translation.",
+            },
+            {
+              q: "Port FTP ?",
+              opts: ["21", "25", "53", "80"],
+              ans: 0,
+              exp: "Transfert de fichiers.",
+            },
+            {
+              q: "Rôle de la passerelle (Gateway) ?",
+              opts: [
+                "Décorer",
+                "Sortir vers d'autres réseaux",
+                "Mémoriser",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Point de sortie du LAN.",
+            },
+            {
+              q: "Masque de sous-réseau sert à...",
+              opts: [
+                "Cacher l'IP",
+                "Identifier la partie réseau / hôte",
+                "Trier",
+                "Calculer",
+              ],
+              ans: 1,
+              exp: "Ex: 255.255.255.0.",
+            },
+            {
+              q: "Adresse de Loopback IPv4 ?",
+              opts: ["0.0.0.0", "127.0.0.1", "255.255.255.255", "192.168.0.1"],
+              ans: 1,
+              exp: "L'ordinateur lui-même.",
+            },
+            {
+              q: "Modèle TCP/IP a combien de couches ?",
+              opts: ["3", "4", "7", "2"],
+              ans: 1,
+              exp: "Application, Transport, Internet, Accès.",
+            },
+            {
+              q: "Wi-Fi standard ?",
+              opts: ["802.1", "802.11", "802.3", "802.15"],
+              ans: 1,
+              exp: "IEEE 802.11.",
+            },
+            {
+              q: "Ethernet standard ?",
+              opts: ["802.11", "802.3", "802.15", "802.1"],
+              ans: 1,
+              exp: "IEEE 802.3.",
+            },
+            {
+              q: "Topologie en étoile utilise...",
+              opts: ["Un bus", "Un concentrateur central", "Un cercle", "Rien"],
+              ans: 1,
+              exp: "Très courante (Switch central).",
+            },
+            {
+              q: "Que signifie URL ?",
+              opts: [
+                "Universal Resource Link",
+                "Uniform Resource Locator",
+                "User Real Line",
+                "None",
+              ],
+              ans: 1,
+              exp: "Adresse d'une ressource web.",
+            },
+            {
+              q: "Proxy sert à...",
+              opts: [
+                "Accélérer",
+                "Intermédiaire de requêtes",
+                "Calculer",
+                "Afficher",
+              ],
+              ans: 1,
+              exp: "Contrôle, cache ou anonymat.",
+            },
+          ],
+          c1: "#00d2ff",
+          c2: "#43e97b",
+        },
+        {
+          id: "plsql",
+          title: "PL/SQL",
+          icon: "💾",
+          desc: "Bases de données, triggers et procédures Oracle.",
+          diff: "Difficile",
+          questions: [
+            {
+              q: "Bloc automatique sur action ?",
+              opts: ["Procedure", "Function", "Trigger", "Cursor"],
+              ans: 2,
+              exp: "Se déclenche sur DML.",
+            },
+            {
+              q: "Zone mémoire multi-lignes ?",
+              opts: ["Buffer", "Cursor", "Cache", "Stack"],
+              ans: 1,
+              exp: "Parcourt un SELECT.",
+            },
+            {
+              q: "Commande valide changements ?",
+              opts: ["COMMIT", "SAVE", "END", "PUSH"],
+              ans: 0,
+              exp: "Persiste les données.",
+            },
+            {
+              q: "Bloc gestion erreurs ?",
+              opts: ["ERROR", "CATCH", "EXCEPTION", "HANDLE"],
+              ans: 2,
+              exp: "Intercepte les runtime errors.",
+            },
+            {
+              q: "Rôle d'un Package ?",
+              opts: [
+                "Compresser",
+                "Grouper procédures/fonctions",
+                "Tables",
+                "Users",
+              ],
+              ans: 1,
+              exp: "Modularité et encapsulation.",
+            },
+            {
+              q: "PL/SQL signifie...",
+              opts: [
+                "Plus Logic",
+                "Procedural Language / SQL",
+                "Private Link",
+                "None",
+              ],
+              ans: 1,
+              exp: "Extension procédurale de SQL.",
+            },
+            {
+              q: "Structure de base ?",
+              opts: [
+                "START/STOP",
+                "DECLARE/BEGIN/EXCEPTION/END",
+                "IF/THEN",
+                "OPEN/CLOSE",
+              ],
+              ans: 1,
+              exp: "Bloc anonyme ou nommé.",
+            },
+            {
+              q: "Mot-clé pour variables ?",
+              opts: ["VAR", "DECLARE", "SET", "NEW"],
+              ans: 1,
+              exp: "Section facultative DECLARE.",
+            },
+            {
+              q: "Affecter une valeur ?",
+              opts: ["=", ":=", "==", "<-"],
+              ans: 1,
+              exp: ":= est l'opérateur d'affectation.",
+            },
+            {
+              q: "Commentaire simple ligne ?",
+              opts: ["//", "#", "--", "/*"],
+              ans: 2,
+              exp: "-- commence le commentaire.",
+            },
+            {
+              q: "Boucle de base ?",
+              opts: ["FOR", "LOOP / END LOOP", "WHILE", "REPEAT"],
+              ans: 1,
+              exp: "Structure de boucle infinie (si pas EXIT).",
+            },
+            {
+              q: "Sortir d'une boucle ?",
+              opts: ["STOP", "EXIT WHEN", "BREAK", "QUIT"],
+              ans: 1,
+              exp: "EXIT WHEN condition.",
+            },
+            {
+              q: "Curseur implicite créé par...",
+              opts: ["DML (Insert/Update/Delete)", "SELECT", "DECLARE", "Rien"],
+              ans: 0,
+              exp: "Oracle gère SQL%ROWCOUNT, etc.",
+            },
+            {
+              q: "Ouvrir un curseur explicite ?",
+              opts: ["START", "OPEN", "BEGIN", "GO"],
+              ans: 1,
+              exp: "OPEN cursor_name.",
+            },
+            {
+              q: "Récupérer ligne du curseur ?",
+              opts: ["GET", "FETCH", "READ", "TAKE"],
+              ans: 1,
+              exp: "FETCH cursor_name INTO variables.",
+            },
+            {
+              q: "Fermer un curseur ?",
+              opts: ["STOP", "CLOSE", "END", "QUIT"],
+              ans: 1,
+              exp: "Libère la mémoire.",
+            },
+            {
+              q: "%NOTFOUND est...",
+              opts: [
+                "Une erreur",
+                "Un attribut de curseur",
+                "Un titre",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Vrai si plus de lignes.",
+            },
+            {
+              q: "Prendre le type d'une colonne ?",
+              opts: ["%TYPE", "%ROWTYPE", "AS TYPE", "LIKE"],
+              ans: 0,
+              exp: "Ex: v_nom employes.nom%TYPE.",
+            },
+            {
+              q: "Prendre le type d'une ligne ?",
+              opts: ["%TYPE", "%ROWTYPE", "AS ROW", "LIKE"],
+              ans: 1,
+              exp: "Ex: v_emp employes%ROWTYPE.",
+            },
+            {
+              q: "Exception NO_DATA_FOUND ?",
+              opts: ["SELECT INTO vide", "Update raté", "Delete raté", "Bug"],
+              ans: 0,
+              exp: "Levée si SELECT INTO ne ramène rien.",
+            },
+            {
+              q: "Lever une exception manuelle ?",
+              opts: ["START", "RAISE", "THROW", "UP"],
+              ans: 1,
+              exp: "RAISE exception_name.",
+            },
+            {
+              q: "Fonction vs Procédure ?",
+              opts: [
+                "Même chose",
+                "Fonction retourne une valeur",
+                "Procédure est plus rapide",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Obligatoire pour la fonction.",
+            },
+            {
+              q: "Paramètre entrant ?",
+              opts: ["IN", "OUT", "IN OUT", "INPUT"],
+              ans: 0,
+              exp: "Lecture seule.",
+            },
+            {
+              q: "Paramètre sortant ?",
+              opts: ["IN", "OUT", "IN OUT", "OUTPUT"],
+              ans: 1,
+              exp: "Ecriture seule.",
+            },
+            {
+              q: "Annuler transaction ?",
+              opts: ["DELETE", "ROLLBACK", "STOP", "UNDO"],
+              ans: 1,
+              exp: "Retour à l'état précédent (ou savepoint).",
+            },
+            {
+              q: "Savepoint sert à...",
+              opts: [
+                "Sauver la DB",
+                "Marquer un point de retour partiel",
+                "Trier",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "ROLLBACK TO savepoint.",
+            },
+            {
+              q: "FORALL sert à...",
+              opts: [
+                "Boucler sur tout",
+                "Traitement par lots (Bulk)",
+                "Calculer",
+                "Afficher",
+              ],
+              ans: 1,
+              exp: "Optimise les performances DML.",
+            },
+            {
+              q: "BULK COLLECT sert à...",
+              opts: [
+                "Trier",
+                "Remplir une collection en une fois",
+                "Nettoyer",
+                "Rien",
+              ],
+              ans: 1,
+              exp: "Plus rapide qu'un FETCH en boucle.",
+            },
+            {
+              q: "DUAL est une...",
+              opts: ["Erreur", "Table système d'une ligne", "Variable", "Rien"],
+              ans: 1,
+              exp: "Utile pour SELECT sysdate FROM dual.",
+            },
+            {
+              q: "Séquence sert à...",
+              opts: ["Compter", "Générer des ID uniques", "Trier", "Rien"],
+              ans: 1,
+              exp: "Ex: nextval.",
+            },
+          ],
+          c1: "#f2f2f2",
+          c2: "#7c5cfc",
+        },
+      ];
+
+      const LEADERS = [
+        { name: "Karim M.", score: 2450, level: "Expert" },
+        { name: "Leila Z.", score: 2180, level: "Expert" },
+        { name: "Omar B.", score: 1950, level: "Avancé" },
+        { name: "Sara T.", score: 1720, level: "Avancé" },
+        { name: "Youssef A.", score: 1580, level: "Intermédiaire" },
+        { name: "Nadia H.", score: 1390, level: "Intermédiaire" },
+        { name: "Amine K.", score: 1200, level: "Débutant" },
+        { name: "Fatima R.", score: 980, level: "Débutant" },
+      ];
+
+      const FEATURES = [
+        {
+          icon: "⚡",
+          iconBg: "rgba(124,92,252,0.15)",
+          title: "Feedback Instantané",
+          desc: "Chaque réponse est corrigée en temps réel avec une explication détaillée pour mieux comprendre.",
+        },
+        {
+          icon: "⏱️",
+          iconBg: "rgba(252,92,125,0.15)",
+          title: "Chronomètre Dynamique",
+          desc: "Un timer par question pour simuler des conditions d'examen et améliorer la gestion du temps.",
+        },
+        {
+          icon: "🏆",
+          iconBg: "rgba(255,215,0,0.15)",
+          title: "Classement Mondial",
+          desc: "Compare-toi aux autres apprenants et grimpe dans le leaderboard pour rester motivé.",
+        },
+        {
+          icon: "📊",
+          iconBg: "rgba(67,233,123,0.15)",
+          title: "Statistiques de Progression",
+          desc: "Visualise ton score, tes bonnes réponses et suis l'évolution de tes compétences.",
+        },
+        {
+          icon: "🎯",
+          iconBg: "rgba(0,210,255,0.15)",
+          title: "Modules Tech",
+          desc: "Python, IA, Machine Learning, Deep Learning, Java, Réseau et PL/SQL.",
+        },
+        {
+          icon: "🌙",
+          iconBg: "rgba(124,92,252,0.15)",
+          title: "Design Premium",
+          desc: "Interface immersive dark mode, animations fluides et expérience utilisateur optimisée.",
+        },
+      ];
+
+      // ═══════════════════════════════════════
+      //  STATE
+      // ═══════════════════════════════════════
+      let currentSubject = null;
+      let currentQIdx = 0;
+      let score = 0;
+      let answered = false;
+      let timerInterval = null;
+      let timeLeft = 20;
+      const TIME_PER_Q = 20;
+
+      // ═══════════════════════════════════════
+      //  SECTIONS
+      // ═══════════════════════════════════════
+      function showSection(id, pill) {
+        document
+          .querySelectorAll(".section")
+          .forEach((s) => (s.style.display = "none"));
+        const target = document.getElementById(id);
+        target.style.display = "block";
+
+        target.style.animation = "none";
+        target.offsetHeight;
+        target.style.animation = "fadeUp 0.6s ease both";
+
+        document
+          .querySelectorAll(".nav-pill")
+          .forEach((p) => p.classList.remove("active"));
+        if (pill) pill.classList.add("active");
+      }
+
+      // ═══════════════════════════════════════
+      //  RENDER SUBJECTS
+      // ═══════════════════════════════════════
+      function renderSubjects() {
+        const grid = document.getElementById("subjects-grid");
+        grid.innerHTML = SUBJECTS.map(
+          (s) => `
+    <div class="subject-card" style="--c1:${s.c1};--c2:${s.c2}" onclick="startQuiz('${s.id}')">
+      <span class="subject-icon">${s.icon}</span>
+      <div class="subject-title">${s.title}</div>
+      <div class="subject-desc">${s.desc}</div>
+      <div class="subject-meta">
+        <span class="subject-count">${s.questions.length} questions</span>
+        <span class="subject-diff diff-${s.diff === "Facile" ? "easy" : s.diff === "Moyen" ? "med" : "hard"}">${s.diff}</span>
+      </div>
+    </div>
+  `,
+        ).join("");
+      }
+
+      // ═══════════════════════════════════════
+      //  LEADERBOARD
+      // ═══════════════════════════════════════
+      function renderLeaderboard() {
+        document.getElementById("lb-body").innerHTML = LEADERS.map(
+          (l, i) => `
+    <div class="lb-row">
+      <div class="lb-rank rank-${i + 1}">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}</div>
+      <div class="lb-name">${l.name}</div>
+      <div class="lb-score">${l.score.toLocaleString()}</div>
+      <div class="lb-badge">${l.level}</div>
+    </div>
+  `,
+        ).join("");
+      }
+
+      // ═══════════════════════════════════════
+      //  FEATURES
+      // ═══════════════════════════════════════
+      function renderFeatures() {
+        document.getElementById("features-grid").innerHTML = FEATURES.map(
+          (f) => `
+    <div class="feature-card">
+      <div class="feature-icon" style="background:${f.iconBg}">${f.icon}</div>
+      <h3>${f.title}</h3>
+      <p>${f.desc}</p>
+    </div>
+  `,
+        ).join("");
+      }
+
+      // ═══════════════════════════════════════
+      //  COUNTER ANIMATION
+      // ═══════════════════════════════════════
+      function animateCount(el, target, suffix = "") {
+        let cur = 0;
+        const step = Math.ceil(target / 60);
+        const t = setInterval(() => {
+          cur = Math.min(cur + step, target);
+          el.textContent = cur.toLocaleString() + suffix;
+          if (cur >= target) clearInterval(t);
+        }, 25);
+      }
+
+      // ═══════════════════════════════════════
+      //  QUIZ
+      // ═══════════════════════════════════════
+      function startQuiz(id) {
+        currentSubject = SUBJECTS.find((s) => s.id === id);
+        currentQIdx = 0;
+        score = 0;
+        answered = false;
+        document.getElementById("quiz-overlay").classList.add("show");
+        renderQuestion();
+      }
+
+      function closeQuiz() {
+        document.getElementById("quiz-overlay").classList.remove("show");
+        clearInterval(timerInterval);
+      }
+
+      function renderQuestion() {
+        const sub = currentSubject;
+        const q = sub.questions[currentQIdx];
+        const total = sub.questions.length;
+        const pct = (currentQIdx / total) * 100;
+        answered = false;
+        timeLeft = TIME_PER_Q;
+
+        document.getElementById("quiz-content").innerHTML = `
+    <div class="quiz-progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="prog" style="width:${pct}%"></div></div>
+      <div class="quiz-counter">${currentQIdx + 1} / ${total}</div>
+      <div class="timer-ring">
+        <svg viewBox="0 0 54 54" width="54" height="54">
+          <circle class="timer-bg" cx="27" cy="27" r="25"/>
+          <circle class="timer-arc" id="arc" cx="27" cy="27" r="25" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-text" id="timer-txt">${timeLeft}</div>
+      </div>
+    </div>
+    <div class="quiz-subject-label">${sub.icon} ${sub.title}</div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="options-grid" id="opts">
+      ${q.opts.map((o, i) => `<button class="option-btn" onclick="selectOption(${i})">${String.fromCharCode(65 + i)}. ${o}</button>`).join("")}
+    </div>
+    <div class="quiz-feedback" id="feedback"></div>
+    <button class="quiz-next" id="btn-next" onclick="nextQuestion()">
+      ${currentQIdx + 1 === total ? "🏁 Voir les résultats" : "Question suivante →"}
+    </button>
+  `;
+
+        startTimer();
+      }
+
+      function startTimer() {
+        clearInterval(timerInterval);
+        const arc = document.getElementById("arc");
+        const circ = 157;
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          const el = document.getElementById("timer-txt");
+          if (el) el.textContent = timeLeft;
+          if (arc)
+            arc.style.strokeDashoffset = circ * (1 - timeLeft / TIME_PER_Q);
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            if (!answered) autoFail();
+          }
+        }, 1000);
+      }
+
+      function autoFail() {
+        answered = true;
+        const q = currentSubject.questions[currentQIdx];
+        const opts = document.querySelectorAll(".option-btn");
+        opts.forEach((b, i) => {
+          b.classList.add("disabled");
+          if (i === q.ans) b.classList.add("correct");
+        });
+        showFeedback(false, "⏱️ Temps écoulé ! " + q.exp);
+        document.getElementById("btn-next").classList.add("show");
+      }
+
+      function selectOption(idx) {
+        if (answered) return;
+        answered = true;
+        clearInterval(timerInterval);
+
+        const q = currentSubject.questions[currentQIdx];
+        const opts = document.querySelectorAll(".option-btn");
+        const ok = idx === q.ans;
+
+        opts.forEach((b, i) => {
+          b.classList.add("disabled");
+          if (i === q.ans) b.classList.add("correct");
+          else if (i === idx && !ok) b.classList.add("wrong");
+        });
+
+        if (ok) score++;
+        showFeedback(
+          ok,
+          ok ? "✅ Excellent ! " + q.exp : "❌ Pas tout à fait. " + q.exp,
+        );
+        document.getElementById("btn-next").classList.add("show");
+      }
+
+      function showFeedback(ok, text) {
+        const fb = document.getElementById("feedback");
+        fb.className = "quiz-feedback show " + (ok ? "ok" : "ko");
+        fb.textContent = text;
+      }
+
+      function nextQuestion() {
+        currentQIdx++;
+        if (currentQIdx >= currentSubject.questions.length) {
+          showResults();
+        } else {
+          renderQuestion();
+        }
+      }
+
+      function showResults() {
+        clearInterval(timerInterval);
+        const total = currentSubject.questions.length;
+        const pct = Math.round((score / total) * 100);
+        const emoji =
+          pct >= 80 ? "🏆" : pct >= 60 ? "🎯" : pct >= 40 ? "💪" : "📚";
+        const msg =
+          pct >= 80
+            ? "Excellent travail !"
+            : pct >= 60
+              ? "Très bien !"
+              : pct >= 40
+                ? "Continue comme ça !"
+                : "Tu peux y arriver !";
+        const circ = 408;
+        const offset = circ * (1 - pct / 100);
+
+        document.getElementById("quiz-content").innerHTML = `
+    <div class="results-screen">
+      <div class="score-ring">
+        <svg viewBox="0 0 140 140" width="160" height="160">
+          <circle class="score-ring-bg" cx="70" cy="70" r="65"/>
+          <circle class="score-ring-fill" id="sring" cx="70" cy="70" r="65" stroke-dashoffset="${circ}"/>
+        </svg>
+        <div style="text-align:center">
+          <div class="score-num">${pct}%</div>
+          <div class="score-label">${score}/${total}</div>
+        </div>
+      </div>
+      <div class="results-title">${emoji} ${msg}</div>
+      <div class="results-sub">Tu as répondu correctement à <strong>${score}</strong> questions sur <strong>${total}</strong>.</div>
+      <div class="results-badges">
+        <div class="rbadge">✅ <span>${score}</span> correctes</div>
+        <div class="rbadge">❌ <span>${total - score}</span> incorrectes</div>
+        <div class="rbadge">🎯 <span>${pct}%</span> précision</div>
+      </div>
+      <div class="results-actions">
+        <button class="btn-primary" onclick="startQuiz('${currentSubject.id}')">🔄 Rejouer</button>
+        <button class="btn-secondary" onclick="closeQuiz();showSection('subjects',document.querySelectorAll('.nav-pill')[1])">← Changer de matière</button>
+      </div>
+    </div>
+  `;
+
+        setTimeout(() => {
+          const ring = document.getElementById("sring");
+          if (ring) ring.style.strokeDashoffset = offset;
+        }, 100);
+      }
+
+      // ═══════════════════════════════════════
+      //  INIT
+      // ═══════════════════════════════════════
+      renderSubjects();
+      renderLeaderboard();
+      renderFeatures();
+      animateCount(document.getElementById("cnt-q"), 210, "+");
+      animateCount(document.getElementById("cnt-s"), 7);
+      animateCount(document.getElementById("cnt-u"), 2500, "+");
+
+      document
+        .getElementById("quiz-overlay")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeQuiz();
+        });
+    </script>
+  </body>
+</html>
